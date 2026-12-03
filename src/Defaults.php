@@ -8,17 +8,19 @@ namespace Drupal\sql_sanitize_extended;
  * What is emptied unless an option says otherwise, grouped by the module that
  * provides it.
  *
- * An entry applies when its table exists or its entity type is defined, not
- * when the module is installed: that also catches a table a crashed uninstall
- * left behind.
+ * An entry applies when its table, entity type, key-value collection or state
+ * entry exists, not when the module is installed: that also catches what an
+ * uninstall left behind.
  */
 final class Defaults {
 
   /**
-   * @var array<string, array{tables: list<string>, entityTypes: list<string>}>
+   * @var array<string, array{tables: list<string>, entityTypes: list<string>, keyValueCollections?: list<string>, stateKeys?: list<string>}>
    */
   public const BY_MODULE = [
-    'system' => ['tables' => ['flood', 'sessions', 'key_value_expire', 'queue', 'batch'], 'entityTypes' => []],
+    // The test mail collector keeps every mail sent while it is the mail
+    // system: recipients, subjects and bodies.
+    'system' => ['tables' => ['flood', 'sessions', 'key_value_expire', 'queue', 'batch'], 'entityTypes' => [], 'stateKeys' => ['system.test_mail_collector']],
     'dblog' => ['tables' => ['watchdog'], 'entityTypes' => []],
     'history' => ['tables' => ['history'], 'entityTypes' => []],
     'search' => ['tables' => ['search_index', 'search_dataset', 'search_total'], 'entityTypes' => []],
@@ -32,7 +34,9 @@ final class Defaults {
     'poll' => ['tables' => ['poll_vote'], 'entityTypes' => []],
     'redirect_404' => ['tables' => ['redirect_404'], 'entityTypes' => []],
     'forward' => ['tables' => ['forward_log'], 'entityTypes' => []],
-    'monitoring' => ['tables' => [], 'entityTypes' => ['monitoring_sensor_result']],
+    // The user integrity sensor keeps the names, mail addresses and a hash of
+    // the password hashes of privileged users in monitoring.users.
+    'monitoring' => ['tables' => [], 'entityTypes' => ['monitoring_sensor_result'], 'keyValueCollections' => ['monitoring.users']],
   ];
 
   /**
@@ -52,6 +56,20 @@ final class Defaults {
    */
   public static function entityTypes(): array {
     return array_merge(...array_column(self::BY_MODULE, 'entityTypes'));
+  }
+
+  /**
+   * @return list<string>
+   */
+  public static function keyValueCollections(): array {
+    return array_merge(...array_column(self::BY_MODULE, 'keyValueCollections'));
+  }
+
+  /**
+   * @return list<string>
+   */
+  public static function stateKeys(): array {
+    return array_merge(...array_column(self::BY_MODULE, 'stateKeys'));
   }
 
 }

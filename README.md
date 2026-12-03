@@ -48,9 +48,12 @@ When the module is installed, `drush sql:sanitize` runs these steps:
    stay on disk.
 7. Empty tables that may contain personal data, such as logs, sessions
    and caches.
-8. The site's own sanitize listeners run.
-9. A guard checks that no user id points to a user that no longer
-   exists, and fails the run if one does.
+8. Delete key-value collections and state entries that may contain
+   personal data, such as the monitoring module's copy of privileged
+   users and the mails core's test mail collector kept.
+9. The site's own sanitize listeners run.
+10. A guard checks that no user id points to a user that no longer
+    exists, and fails the run if one does.
 
 The prompt lists what will be emptied and what is kept, without naming
 users from the database.
@@ -60,9 +63,10 @@ users from the database.
 The entities and tables are grouped by the module that provides them in
 `src/Defaults.php`.
 
-An entry applies when its table exists or its
-entity type is defined, whether or not the module is installed, which
-also catches a table a crashed uninstall left behind.
+An entry applies when its table, entity type, key-value collection or
+state entry exists, whether or not the module is installed, which also
+catches what an uninstall left behind. Key-value collections and state
+entries have no allowlist option.
 
 ### User handling
 

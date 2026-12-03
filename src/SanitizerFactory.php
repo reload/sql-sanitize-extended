@@ -9,9 +9,12 @@ use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Field\FieldTypePluginManagerInterface;
+use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
+use Drupal\Core\State\StateInterface;
 use Drupal\sql_sanitize_extended\Stage\EntityTypeEmptier;
 use Drupal\sql_sanitize_extended\Stage\FieldEmptier;
 use Drupal\sql_sanitize_extended\Stage\Guard;
+use Drupal\sql_sanitize_extended\Stage\KeyValueEmptier;
 use Drupal\sql_sanitize_extended\Stage\KeptAccounts;
 use Drupal\sql_sanitize_extended\Stage\NamedUserIdColumns;
 use Drupal\sql_sanitize_extended\Stage\ReferenceReassigner;
@@ -34,6 +37,8 @@ final class SanitizerFactory {
     private readonly EntityFieldManagerInterface $entityFieldManager,
     private readonly ModuleHandlerInterface $moduleHandler,
     private readonly FieldTypePluginManagerInterface $fieldTypeManager,
+    private readonly KeyValueFactoryInterface $keyValueFactory,
+    private readonly StateInterface $state,
   ) {
   }
 
@@ -53,6 +58,7 @@ final class SanitizerFactory {
       new UserDeleter($this->connection, $this->entityTypeManager, $contentEntityTypes, $batchDeleter, $userReferenceFinder, $keptAccounts, $logger),
       new UnusedFileDeleter($this->connection, $this->entityTypeManager, $this->entityFieldManager, $this->fieldTypeManager, $contentEntityTypes, $logger),
       new TableEmptier($this->connection, $logger, $configuration),
+      new KeyValueEmptier($this->keyValueFactory, $this->state, $logger),
     ];
   }
 

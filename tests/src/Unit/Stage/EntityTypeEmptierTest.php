@@ -112,7 +112,8 @@ final class EntityTypeEmptierTest extends TestCase {
   public function testDefaultEntityTypeThatIsNotInstalledIsSkipped(): void {
     $entityTypes = EntityTypeEmptier::entityTypesToEmpty(new Configuration(), ['comment', 'webform_submission']);
 
-    $this->assertSame(['oauth2_token'], $entityTypes['missing']);
+    $this->assertNotContains('oauth2_token', $entityTypes['emptied']);
+    $this->assertContains('oauth2_token', $entityTypes['missing']);
   }
 
 }

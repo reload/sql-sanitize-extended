@@ -30,6 +30,9 @@ final class Defaults {
     'honeypot' => ['tables' => ['honeypot_user'], 'entityTypes' => []],
     'captcha' => ['tables' => ['captcha_sessions'], 'entityTypes' => []],
     'poll' => ['tables' => ['poll_vote'], 'entityTypes' => []],
+    'redirect_404' => ['tables' => ['redirect_404'], 'entityTypes' => []],
+    'forward' => ['tables' => ['forward_log'], 'entityTypes' => []],
+    'monitoring' => ['tables' => [], 'entityTypes' => ['monitoring_sensor_result']],
   ];
 
   /**

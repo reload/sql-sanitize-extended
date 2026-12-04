@@ -29,6 +29,7 @@ final class ConfigurationTest extends TestCase {
       'emptied tables' => ['empty-tables', 'custom_log,custom_cache', 'emptyTables', ['custom_log', 'custom_cache']],
       'emptied entity types' => ['empty-entity-types', 'profile', 'emptyEntityTypes', ['profile']],
       'emptied fields' => ['empty-fields', 'node.article.field_secret', 'emptyFields', ['node.article.field_secret']],
+      'replaced fields' => ['replace-fields', 'node.person.title=Kontaktperson,node.person.field_name=Navn', 'replaceFields', ['node.person.title=Kontaktperson', 'node.person.field_name=Navn']],
     ];
   }
 

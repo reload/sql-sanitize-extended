@@ -21,6 +21,8 @@ final class Configuration {
    * @param list<string> $emptyEntityTypes
    * @param list<string> $emptyFields
    *   Entries are `<entity type>.<bundle>.<field>`.
+   * @param list<string> $deletePathAliases
+   *   Entries are `<entity type>.<bundle>`.
    */
   public function __construct(
     public readonly array $keptUserNames = [],
@@ -30,6 +32,7 @@ final class Configuration {
     public readonly array $emptyTables = [],
     public readonly array $emptyEntityTypes = [],
     public readonly array $emptyFields = [],
+    public readonly array $deletePathAliases = [],
   ) {
   }
 
@@ -46,6 +49,7 @@ final class Configuration {
       self::parseList($options['empty-tables'] ?? NULL),
       self::parseList($options['empty-entity-types'] ?? NULL),
       self::parseList($options['empty-fields'] ?? NULL),
+      self::parseList($options['delete-path-aliases'] ?? NULL),
     );
   }
 

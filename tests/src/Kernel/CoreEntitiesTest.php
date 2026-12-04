@@ -9,9 +9,11 @@ use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\node\NodeInterface;
+use Drupal\path_alias\Entity\PathAlias;
 use Drupal\sql_sanitize_extended\Configuration;
 use Drupal\user\Entity\Role;
 use Drupal\sql_sanitize_extended\Stage\FieldEmptier;
+use Drupal\sql_sanitize_extended\Stage\PathAliasDeleter;
 use Drupal\sql_sanitize_extended\Stage\ReferenceReassigner;
 use Drupal\sql_sanitize_extended\Stage\UserDeleter;
 
@@ -20,7 +22,7 @@ use Drupal\sql_sanitize_extended\Stage\UserDeleter;
  */
 final class CoreEntitiesTest extends SanitizeKernelTestBase {
 
-  protected static $modules = ['system', 'sql_sanitize_extended', 'user', 'field', 'text', 'filter', 'node', 'datetime'];
+  protected static $modules = ['system', 'sql_sanitize_extended', 'user', 'field', 'text', 'filter', 'node', 'datetime', 'path_alias'];
 
   protected function setUp(): void {
     parent::setUp();
@@ -202,6 +204,17 @@ final class CoreEntitiesTest extends SanitizeKernelTestBase {
     $this->sanitize(new Configuration(emptyFields: ['node.bundle_with_emptied_field.field_emptied']), [FieldEmptier::class]);
 
     $this->assertSame('public', Node::load($node->id())->get('field_emptied')->value);
+  }
+
+  public function testAliasIsDeletedOnSiteWithoutRedirectModule(): void {
+    $this->installEntitySchema('path_alias');
+    $this->createBundle('bundle_losing_aliases');
+    $node = $this->createNode('bundle_losing_aliases', self::ADMINISTRATOR_UID);
+    PathAlias::create(['path' => '/node/' . $node->id(), 'alias' => '/kontakt/real-name'])->save();
+
+    $this->sanitize(new Configuration(deletePathAliases: ['node.bundle_losing_aliases']), [PathAliasDeleter::class]);
+
+    $this->assertSame(0, $this->rowCount('path_alias', ['path' => '/node/' . $node->id()]));
   }
 
 }

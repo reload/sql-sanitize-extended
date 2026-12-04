@@ -40,7 +40,9 @@ When the module is installed, `drush sql:sanitize` runs these steps:
 1. Core's sanitize plugins rewrite mail, passwords and user fields.
 2. Delete entities that may contain personal data, such as comments
    and webform submissions.
-3. Empty the fields named in `--empty-fields`.
+3. Empty the fields named in `--empty-fields`, and delete the path
+   aliases of the bundles named in `--delete-path-aliases` and the
+   redirects to them.
 4. Reassign content that refers to users who are not kept to the
    anonymous user.
 5. Delete the users who are not kept.
@@ -97,6 +99,7 @@ When the module is installed, `drush sql:sanitize` has these options:
 | `--empty-tables` | Tables emptied on top of the defaults |
 | `--empty-entity-types` | Content entity types with SQL storage emptied on top of the defaults |
 | `--empty-fields` | Configurable fields to empty, `<entity type>.<bundle>.<field>` |
+| `--delete-path-aliases` | Bundles whose path aliases, and redirects to them, to delete, `<entity type>.<bundle>` |
 
 Set them on the command or in `drush.yml` under
 `command.sql.sanitize.options`:
@@ -114,6 +117,13 @@ command:
 A list is a comma-separated string, split the way core splits
 `--ignored-roles`, without trimming. A YAML list is not accepted.
 
+`--delete-path-aliases` is for bundles whose path aliases are built from
+personal data, such as people's pages whose alias is their name. The
+redirect module keeps old aliases as redirect sources, so the redirects
+to those entities go too, as the redirect module deletes them with the
+entity: those to its system path or to the entity itself. The entities
+are then reached at their system path, such as `/node/1`.
+
 A value that matches nothing is a warning and is ignored, since a name
 can exist in one environment and not in another. Read the warnings: a
 misspelled name in `--kept-user-names` deletes that account.
@@ -124,6 +134,8 @@ Invalid options fail the run before the prompt, before anything changes:
 - An allowlisted table or entity type that is not a default.
 - A malformed entry, a base field, a computed field or a field with
   custom storage in `--empty-fields`.
+- A malformed entry, or an entity type without pages, in
+  `--delete-path-aliases`.
 - `user`, or an entity type that is not a content entity type with SQL
   storage, in `--empty-entity-types`.
 - A user reference field that covers only some bundles of a table

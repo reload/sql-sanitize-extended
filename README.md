@@ -43,7 +43,8 @@ When the module is installed, `drush sql:sanitize` runs these steps:
 3. Empty the mail addresses webform email handlers send to. Tokens,
    such as the submitter's address, and the mails themselves stay. A
    handler left without recipients sends nothing.
-4. Empty the fields named in `--empty-fields`.
+4. Empty the fields named in `--empty-fields`, and set the fields named
+   in `--replace-fields` to their fixed text.
 5. Reassign content that refers to users who are not kept to the
    anonymous user.
 6. Delete the users who are not kept.
@@ -100,6 +101,7 @@ When the module is installed, `drush sql:sanitize` has these options:
 | `--empty-tables` | Tables emptied on top of the defaults |
 | `--empty-entity-types` | Content entity types with SQL storage emptied on top of the defaults |
 | `--empty-fields` | Configurable fields to empty, `<entity type>.<bundle>.<field>` |
+| `--replace-fields` | Fields to set to a fixed text, `<entity type>.<bundle>.<field>=<value>` |
 
 Set them on the command or in `drush.yml` under
 `command.sql.sanitize.options`:
@@ -117,6 +119,13 @@ command:
 A list is a comma-separated string, split the way core splits
 `--ignored-roles`, without trimming. A YAML list is not accepted.
 
+`--replace-fields` is for fields the site needs filled, such as a
+person's name that is the node title, or a required field: emptying
+them would leave content that renders without them or cannot be saved.
+It supports the entity type's label and configurable string fields, in
+all revisions. A value cannot contain a comma. Path aliases built from a
+replaced label keep the old text.
+
 A value that matches nothing is a warning and is ignored, since a name
 can exist in one environment and not in another. Read the warnings: a
 misspelled name in `--kept-user-names` deletes that account.
@@ -127,6 +136,10 @@ Invalid options fail the run before the prompt, before anything changes:
 - An allowlisted table or entity type that is not a default.
 - A malformed entry, a base field, a computed field or a field with
   custom storage in `--empty-fields`.
+- A malformed entry, a base field other than the label, a field that is
+  not a string field, a computed field, a field with custom storage or
+  a value longer than the field holds in `--replace-fields`, or a field
+  in both `--empty-fields` and `--replace-fields`.
 - `user`, or an entity type that is not a content entity type with SQL
   storage, in `--empty-entity-types`.
 - A user reference field that covers only some bundles of a table

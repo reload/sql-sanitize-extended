@@ -46,7 +46,7 @@ final class WebformRecipientEmptierTest extends TestCase {
         'settings' => ['to_mail' => '[webform_submission:values:email:raw]'],
         'expectedSettings' => ['to_mail' => '[webform_submission:values:email:raw]'],
       ],
-      'site address is kept' => [
+      'webform default recipient is kept' => [
         'settings' => ['to_mail' => '_default'],
         'expectedSettings' => ['to_mail' => '_default'],
       ],
@@ -67,20 +67,34 @@ final class WebformRecipientEmptierTest extends TestCase {
         'expectedSettings' => ['to_mail' => '[webform_submission:values:email:raw], [webform_submission:values:cc:raw]'],
       ],
       'addresses mapped to option values are emptied' => [
-        'settings' => ['to_options' => ['option_mailing_a_person' => 'person@example.com', 'option_mailing_the_site' => '[site:mail]']],
-        'expectedSettings' => ['to_options' => ['option_mailing_a_person' => '', 'option_mailing_the_site' => '[site:mail]']],
+        'settings' => ['to_options' => [
+          ['value' => 'option_mailing_a_person', 'text' => 'person@example.com'],
+          ['value' => 'option_mailing_the_site', 'text' => '[site:mail]'],
+        ]],
+        'expectedSettings' => ['to_options' => [
+          ['value' => 'option_mailing_a_person', 'text' => ''],
+          ['value' => 'option_mailing_the_site', 'text' => '[site:mail]'],
+        ]],
       ],
       'address is dropped from a list mapped to an option value' => [
-        'settings' => ['to_options' => ['option_mailing_the_site_and_a_person' => '[site:mail], person@example.com']],
-        'expectedSettings' => ['to_options' => ['option_mailing_the_site_and_a_person' => '[site:mail]']],
+        'settings' => ['to_options' => [['value' => 'option_mailing_the_site_and_a_person', 'text' => '[site:mail], person@example.com']]],
+        'expectedSettings' => ['to_options' => [['value' => 'option_mailing_the_site_and_a_person', 'text' => '[site:mail]']]],
+      ],
+      'option value that looks like an address is kept' => [
+        'settings' => ['to_options' => [['value' => 'option@example.com', 'text' => '[site:mail]']]],
+        'expectedSettings' => ['to_options' => [['value' => 'option@example.com', 'text' => '[site:mail]']]],
       ],
       'addresses mapped to cc options are emptied' => [
-        'settings' => ['cc_options' => ['option_mailing_a_person' => 'person@example.com']],
-        'expectedSettings' => ['cc_options' => ['option_mailing_a_person' => '']],
+        'settings' => ['cc_options' => [['value' => 'option_mailing_a_person', 'text' => 'person@example.com']]],
+        'expectedSettings' => ['cc_options' => [['value' => 'option_mailing_a_person', 'text' => '']]],
       ],
       'addresses mapped to bcc options are emptied' => [
-        'settings' => ['bcc_options' => ['option_mailing_a_person' => 'person@example.com']],
-        'expectedSettings' => ['bcc_options' => ['option_mailing_a_person' => '']],
+        'settings' => ['bcc_options' => [['value' => 'option_mailing_a_person', 'text' => 'person@example.com']]],
+        'expectedSettings' => ['bcc_options' => [['value' => 'option_mailing_a_person', 'text' => '']]],
+      ],
+      'addresses in an options map without pairs are emptied' => [
+        'settings' => ['to_options' => ['option_mailing_a_person' => 'person@example.com']],
+        'expectedSettings' => ['to_options' => ['option_mailing_a_person' => '']],
       ],
       'sender, reply-to and body are kept' => [
         'settings' => ['from_mail' => 'site@example.com', 'reply_to' => 'site@example.com', 'body' => 'Write to person@example.com'],

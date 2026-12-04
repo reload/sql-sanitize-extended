@@ -14,8 +14,9 @@ use Psr\Log\LoggerInterface;
  * Recipients are people's addresses, and sites often keep webforms out of git
  * (config_ignore), so the database is where developers get them. Only literal
  * addresses go: a token such as [webform_submission:values:email] reaches
- * whoever submits, and _default is the site's own address. A handler left
- * without recipients sends nothing and logs that; its body stays.
+ * whoever submits, and _default is webform's default recipient, which
+ * webform.settings holds. A handler left without recipients sends nothing and
+ * logs that; its body stays.
  */
 final class WebformRecipientEmptier implements Stage {
 
@@ -75,10 +76,15 @@ final class WebformRecipientEmptier implements Stage {
 
   /**
    * Drops the literal addresses from a comma-separated list of recipients, or
-   * from each value of an options map.
+   * from the text of each option of an options setting.
    */
   private static function withoutAddresses(mixed $recipients): mixed {
     if (is_array($recipients)) {
+      // Stored as value/text pairs; the value is the element's option.
+      if (isset($recipients['value'], $recipients['text'])) {
+        $recipients['text'] = self::withoutAddresses($recipients['text']);
+        return $recipients;
+      }
       return array_map(self::withoutAddresses(...), $recipients);
     }
     // Configuration values are untyped; recipients are always text.

@@ -123,6 +123,12 @@ final class SanitizeExtendedTest extends BrowserTestBase {
     $this->assertSame(1, $this->process->getExitCode());
   }
 
+  public function testDeletePathAliasesOptionIsReadFromCommandLine(): void {
+    $this->drush('sql:sanitize', [], ['delete-path-aliases' => 'malformed'], NULL, NULL, 1);
+
+    $this->assertStringContainsString('--delete-path-aliases: "malformed" must be', $this->getErrorOutput());
+  }
+
   public function testInvalidOptionLeavesDatabaseUntouched(): void {
     $this->drush('sql:sanitize', [], ['empty-fields' => 'malformed'], NULL, NULL, 1);
 

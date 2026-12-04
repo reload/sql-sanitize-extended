@@ -15,6 +15,7 @@
         "drupal/core-recommended": "^11.4",
         "drupal/flag": "^5.2@beta",
         "drupal/group": "^3.3",
+        "drupal/redirect": "^1.13",
         "drupal/simple_oauth": "^6.1",
         "drupal/webform": "^6.3@beta",
         "drush/drush": "^13.7",

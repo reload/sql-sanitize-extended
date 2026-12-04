@@ -23,6 +23,7 @@ final class OptionsListener {
     'empty-tables' => 'A comma delimited list of tables to empty on top of the default list.',
     'empty-entity-types' => 'A comma delimited list of content entity types to empty on top of the default list.',
     'empty-fields' => 'A comma delimited list of fields to empty, each <info><entity type>.<bundle>.<field></info>.',
+    'delete-path-aliases' => 'A comma delimited list of bundles whose path aliases, and redirects to them, to delete, each <info><entity type>.<bundle></info>.',
   ];
 
   public function __invoke(ConsoleDefinitionsEvent $event): void {

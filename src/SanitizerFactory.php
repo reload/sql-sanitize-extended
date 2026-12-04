@@ -7,14 +7,17 @@ namespace Drupal\sql_sanitize_extended;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
+use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Field\FieldTypePluginManagerInterface;
+use Drupal\Core\Routing\RouteProviderInterface;
 use Drupal\sql_sanitize_extended\Stage\EntityTypeEmptier;
 use Drupal\sql_sanitize_extended\Stage\FieldEmptier;
 use Drupal\sql_sanitize_extended\Stage\Guard;
 use Drupal\sql_sanitize_extended\Stage\KeptAccounts;
 use Drupal\sql_sanitize_extended\Stage\NamedUserIdColumns;
+use Drupal\sql_sanitize_extended\Stage\PathAliasDeleter;
 use Drupal\sql_sanitize_extended\Stage\ReferenceReassigner;
 use Drupal\sql_sanitize_extended\Stage\TableEmptier;
 use Drupal\sql_sanitize_extended\Stage\UnusedFileDeleter;
@@ -37,6 +40,8 @@ final class SanitizerFactory {
     private readonly ModuleHandlerInterface $moduleHandler,
     private readonly FieldTypePluginManagerInterface $fieldTypeManager,
     private readonly ConfigFactoryInterface $configFactory,
+    private readonly EntityTypeBundleInfoInterface $bundleInfo,
+    private readonly RouteProviderInterface $routeProvider,
   ) {
   }
 
@@ -53,6 +58,7 @@ final class SanitizerFactory {
       new EntityTypeEmptier($this->entityTypeManager, $contentEntityTypes, $batchDeleter, new WebformSubmissionEmptier($this->entityTypeManager, $this->connection, $batchDeleter), $logger, $configuration),
       new WebformRecipientEmptier($this->configFactory, $this->entityTypeManager, $logger),
       new FieldEmptier($this->connection, $this->entityFieldManager, $contentEntityTypes, $logger, $configuration),
+      new PathAliasDeleter($this->entityTypeManager, $this->bundleInfo, $this->routeProvider, $logger, $configuration),
       new ReferenceReassigner($this->connection, $this->entityTypeManager, $contentEntityTypes, $userReferenceFinder, $keptAccounts, $logger),
       new UserDeleter($this->connection, $this->entityTypeManager, $contentEntityTypes, $batchDeleter, $userReferenceFinder, $keptAccounts, $logger),
       new UnusedFileDeleter($this->connection, $this->entityTypeManager, $this->entityFieldManager, $this->fieldTypeManager, $contentEntityTypes, $logger),

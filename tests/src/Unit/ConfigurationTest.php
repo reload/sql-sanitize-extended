@@ -29,6 +29,7 @@ final class ConfigurationTest extends TestCase {
       'emptied tables' => ['empty-tables', 'custom_log,custom_cache', 'emptyTables', ['custom_log', 'custom_cache']],
       'emptied entity types' => ['empty-entity-types', 'profile', 'emptyEntityTypes', ['profile']],
       'emptied fields' => ['empty-fields', 'node.article.field_secret', 'emptyFields', ['node.article.field_secret']],
+      'bundles losing path aliases' => ['delete-path-aliases', 'node.person,taxonomy_term.contact', 'deletePathAliases', ['node.person', 'taxonomy_term.contact']],
     ];
   }
 

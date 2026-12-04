@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\sql_sanitize_extended;
 
+use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -18,6 +19,7 @@ use Drupal\sql_sanitize_extended\Stage\ReferenceReassigner;
 use Drupal\sql_sanitize_extended\Stage\TableEmptier;
 use Drupal\sql_sanitize_extended\Stage\UnusedFileDeleter;
 use Drupal\sql_sanitize_extended\Stage\UserDeleter;
+use Drupal\sql_sanitize_extended\Stage\WebformRecipientEmptier;
 use Drupal\sql_sanitize_extended\Stage\WebformSubmissionEmptier;
 use Drupal\sql_sanitize_extended\UserReference\CandidateReader;
 use Drupal\sql_sanitize_extended\UserReference\Finder;
@@ -34,6 +36,7 @@ final class SanitizerFactory {
     private readonly EntityFieldManagerInterface $entityFieldManager,
     private readonly ModuleHandlerInterface $moduleHandler,
     private readonly FieldTypePluginManagerInterface $fieldTypeManager,
+    private readonly ConfigFactoryInterface $configFactory,
   ) {
   }
 
@@ -48,6 +51,7 @@ final class SanitizerFactory {
     $keptAccounts = new KeptAccounts($this->connection, $configuration);
     return [
       new EntityTypeEmptier($this->entityTypeManager, $contentEntityTypes, $batchDeleter, new WebformSubmissionEmptier($this->entityTypeManager, $this->connection, $batchDeleter), $logger, $configuration),
+      new WebformRecipientEmptier($this->configFactory, $this->entityTypeManager, $logger),
       new FieldEmptier($this->connection, $this->entityFieldManager, $contentEntityTypes, $logger, $configuration),
       new ReferenceReassigner($this->connection, $this->entityTypeManager, $contentEntityTypes, $userReferenceFinder, $keptAccounts, $logger),
       new UserDeleter($this->connection, $this->entityTypeManager, $contentEntityTypes, $batchDeleter, $userReferenceFinder, $keptAccounts, $logger),

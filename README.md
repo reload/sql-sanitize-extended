@@ -40,17 +40,20 @@ When the module is installed, `drush sql:sanitize` runs these steps:
 1. Core's sanitize plugins rewrite mail, passwords and user fields.
 2. Delete entities that may contain personal data, such as comments
    and webform submissions.
-3. Empty the fields named in `--empty-fields`.
-4. Reassign content that refers to users who are not kept to the
+3. Empty the mail addresses webform email handlers send to. Tokens,
+   such as the submitter's address, and the mails themselves stay. A
+   handler left without recipients sends nothing.
+4. Empty the fields named in `--empty-fields`.
+5. Reassign content that refers to users who are not kept to the
    anonymous user.
-5. Delete the users who are not kept.
-6. Delete the database rows of files nothing uses any more. The files
+6. Delete the users who are not kept.
+7. Delete the database rows of files nothing uses any more. The files
    stay on disk.
-7. Empty tables that may contain personal data, such as logs, sessions
+8. Empty tables that may contain personal data, such as logs, sessions
    and caches.
-8. The site's own sanitize listeners run.
-9. A guard checks that no user id points to a user that no longer
-   exists, and fails the run if one does.
+9. The site's own sanitize listeners run.
+10. A guard checks that no user id points to a user that no longer
+    exists, and fails the run if one does.
 
 The prompt lists what will be emptied and what is kept, without naming
 users from the database.

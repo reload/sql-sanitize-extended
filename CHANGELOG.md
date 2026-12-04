@@ -1,3 +1,14 @@
+## [0.4.0](https://github.com/reload/sql-sanitize-extended/compare/v0.3.1...v0.4.0) (2026-12-04)
+
+### Features
+
+* empty redirect_404, forward_log and monitoring sensor results ([8c3b386](https://github.com/reload/sql-sanitize-extended/commit/8c3b3864f59be235a230046f9342e5266e3e3536))
+* empty the mail addresses webform email handlers send to ([85bea23](https://github.com/reload/sql-sanitize-extended/commit/85bea238658f0887476fdc004ec3ac4e5ddbcaad))
+
+### Bug Fixes
+
+* empty only the recipient text of webform email options ([f26355c](https://github.com/reload/sql-sanitize-extended/commit/f26355c84695b176247051e278909a8526f3ab21))
+
 ## [0.3.1](https://github.com/reload/sql-sanitize-extended/compare/v0.3.0...v0.3.1) (2026-11-25)
 
 ### Bug Fixes

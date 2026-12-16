@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\sql_sanitize_extended\Stage;
 
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Database\SchemaDefinition\SchemaDefinitionInterface;
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\sql_sanitize_extended\SqlContentEntityTypes;
@@ -48,7 +49,14 @@ final class NamedUserIdColumns {
     $declaredTables = [];
     foreach (array_keys($this->moduleHandler->getModuleList()) as $module) {
       $this->moduleHandler->loadInclude($module, 'install');
-      foreach ($this->moduleHandler->invoke($module, 'schema') ?? [] as $table => $specification) {
+      $schema = $this->moduleHandler->invoke($module, 'schema') ?? [];
+      // Since Drupal 11.5, hook_schema() may return a Schema object instead
+      // of an array. instanceof does not autoload, so this also runs on
+      // earlier versions, where the interface does not exist.
+      if ($schema instanceof SchemaDefinitionInterface) {
+        $schema = $schema->toArray();
+      }
+      foreach ($schema as $table => $specification) {
         $declaredTables[$table] = $specification['fields'] ?? [];
       }
     }

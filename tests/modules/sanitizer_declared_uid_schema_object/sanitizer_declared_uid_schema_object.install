@@ -1,0 +1,29 @@
+<?php
+
+/**
+ * @file
+ * Install hooks of the sanitizer test schema object module.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Database\SchemaDefinition\Column;
+use Drupal\Core\Database\SchemaDefinition\Schema;
+use Drupal\Core\Database\SchemaDefinition\SchemaDefinitionType;
+use Drupal\Core\Database\SchemaDefinition\Table;
+
+/**
+ * Implements hook_schema().
+ */
+function sanitizer_declared_uid_schema_object_schema(): Schema {
+  return new Schema(
+    type: SchemaDefinitionType::Module,
+    name: 'sanitizer_declared_uid_schema_object',
+    tables: [
+      new Table(
+        name: 'declared_uid_schema_object_table',
+        columns: [Column::int(name: 'uid', notNull: TRUE)],
+      ),
+    ],
+  );
+}

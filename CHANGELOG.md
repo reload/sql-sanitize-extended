@@ -1,3 +1,9 @@
+## [0.4.1](https://github.com/reload/sql-sanitize-extended/compare/v0.4.0...v0.4.1) (2026-12-18)
+
+### Bug Fixes
+
+* read hook_schema() that returns a Schema object ([63de193](https://github.com/reload/sql-sanitize-extended/commit/63de193c693273e9f9121c2b840e18bf1ee9a511))
+
 ## [0.4.0](https://github.com/reload/sql-sanitize-extended/compare/v0.3.1...v0.4.0) (2026-12-04)
 
 ### Features

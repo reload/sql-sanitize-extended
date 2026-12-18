@@ -123,6 +123,12 @@ final class SanitizeExtendedTest extends BrowserTestBase {
     $this->assertSame(1, $this->process->getExitCode());
   }
 
+  public function testReplaceFieldsOptionIsReadFromCommandLine(): void {
+    $this->drush('sql:sanitize', [], ['replace-fields' => 'malformed'], NULL, NULL, 1);
+
+    $this->assertStringContainsString('--replace-fields: "malformed" must be', $this->getErrorOutput());
+  }
+
   public function testInvalidOptionLeavesDatabaseUntouched(): void {
     $this->drush('sql:sanitize', [], ['empty-fields' => 'malformed'], NULL, NULL, 1);
 

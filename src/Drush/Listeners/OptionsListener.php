@@ -23,6 +23,7 @@ final class OptionsListener {
     'empty-tables' => 'A comma delimited list of tables to empty on top of the default list.',
     'empty-entity-types' => 'A comma delimited list of content entity types to empty on top of the default list.',
     'empty-fields' => 'A comma delimited list of fields to empty, each <info><entity type>.<bundle>.<field></info>.',
+    'replace-fields' => 'A comma delimited list of fields to set to a fixed text, each <info><entity type>.<bundle>.<field>=<value></info>.',
   ];
 
   public function __invoke(ConsoleDefinitionsEvent $event): void {

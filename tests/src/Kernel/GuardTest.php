@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\sql_sanitize_extended\Kernel;
 
+use Drupal\Core\Database\SchemaDefinition\SchemaDefinitionInterface;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\node\Entity\NodeType;
@@ -26,6 +27,20 @@ final class GuardTest extends SanitizeKernelTestBase {
 
     $this->expectException(\RuntimeException::class);
     $this->expectExceptionMessage('declared_uid_table.uid: 1 rows point to a user that does not exist.');
+
+    $this->guard();
+  }
+
+  public function testDanglingUidInTableDeclaredAsSchemaObjectFails(): void {
+    if (!interface_exists(SchemaDefinitionInterface::class)) {
+      $this->markTestSkipped('hook_schema() returns Schema objects only since Drupal 11.5.');
+    }
+    $this->enableModules(['sanitizer_declared_uid_schema_object']);
+    $this->installSchema('sanitizer_declared_uid_schema_object', ['declared_uid_schema_object_table']);
+    $this->container->get('database')->insert('declared_uid_schema_object_table')->fields(['uid' => self::UID_WITHOUT_ACCOUNT])->execute();
+
+    $this->expectException(\RuntimeException::class);
+    $this->expectExceptionMessage('declared_uid_schema_object_table.uid: 1 rows point to a user that does not exist.');
 
     $this->guard();
   }
